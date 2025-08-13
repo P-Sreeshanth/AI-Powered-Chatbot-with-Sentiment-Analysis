@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Insurance Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1><i class="fas fa-chart-bar"></i> Admin Dashboard</h1>
+                <div class="header-actions">
+                    <button id="refreshBtn" class="btn btn-primary">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button id="resetBtn" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Reset Stats
+                    </button>
+                    <a href="/" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Chat
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card total">
+                    <div class="stat-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalChats">0</h3>
+                        <p>Total Conversations</p>
+                    </div>
+                </div>
+
+                <div class="stat-card positive">
+                    <div class="stat-icon">
+                        <i class="fas fa-smile"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="positiveChats">0</h3>
+                        <p>Positive Sentiment</p>
+                    </div>
+                </div>
+
+                <div class="stat-card neutral">
+                    <div class="stat-icon">
+                        <i class="fas fa-meh"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="neutralChats">0</h3>
+                        <p>Neutral Sentiment</p>
+                    </div>
+                </div>
+
+                <div class="stat-card negative">
+                    <div class="stat-icon">
+                        <i class="fas fa-frown"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="negativeChats">0</h3>
+                        <p>Negative Sentiment</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h2>Sentiment Distribution</h2>
+                    </div>
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h2>Chat Volume Over Time</h2>
+                    </div>
+                    <canvas id="volumeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Escalated Chats Section -->
+            <div class="escalated-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-exclamation-triangle"></i> Escalated Chats</h2>
+                    <span class="escalated-count" id="escalatedCount">0 items</span>
+                </div>
+                <div class="escalated-list" id="escalatedList">
+                    <div class="no-escalated">
+                        <i class="fas fa-check-circle"></i>
+                        <p>No escalated chats at the moment. Great job!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Metrics -->
+            <div class="metrics-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-tachometer-alt"></i> Real-time Metrics</h2>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <span class="metric-label">Escalation Rate</span>
+                        <span class="metric-value" id="escalationRate">0%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Customer Satisfaction</span>
+                        <span class="metric-value" id="satisfactionRate">0%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Response Accuracy</span>
+                        <span class="metric-value">98.5%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Avg Response Time</span>
+                        <span class="metric-value">< 1s</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>

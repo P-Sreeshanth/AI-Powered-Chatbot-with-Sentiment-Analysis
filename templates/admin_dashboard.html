@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ Insurance Bot Admin Dashboard - Analytics & Sentiment Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.2rem;
+        }
+
+        .nav-bar {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #495057;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .charts-section {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .conversations-section {
+            padding: 30px;
+            background: white;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .conversation-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .conversation-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .sentiment-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .sentiment-positive {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .sentiment-negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .sentiment-neutral {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .message-text {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        .user-message {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .bot-response {
+            color: #6c757d;
+            font-size: 0.9rem;
+            max-height: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #6c757d;
+            font-size: 1.2rem;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+            float: right;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>🛡️ Insurance Bot Analytics Dashboard</h1>
+            <p>Real-time Sentiment Analysis & Performance Metrics</p>
+        </div>
+
+        <div class="nav-bar">
+            <a href="/" class="nav-item">🏠 Back to Chat</a>
+            <a href="/admin" class="nav-item active">📊 Analytics</a>
+            <button class="refresh-btn" onclick="refreshData()">🔄 Refresh Data</button>
+        </div>
+
+        <div id="loading" class="loading">
+            <p>📊 Loading analytics data...</p>
+        </div>
+
+        <div id="dashboard-content" style="display: none;">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Conversations</h3>
+                    <div class="stat-value" id="totalConversations">0</div>
+                    <div class="stat-label">All time interactions</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Average Sentiment</h3>
+                    <div class="stat-value" id="avgSentiment">0.0</div>
+                    <div class="stat-label">Overall user satisfaction</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Positive Interactions</h3>
+                    <div class="stat-value" id="positiveCount">0</div>
+                    <div class="stat-label">Happy customers</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Top Intent Today</h3>
+                    <div class="stat-value" id="topIntent" style="font-size: 1.2rem;">-</div>
+                    <div class="stat-label">Most requested topic</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">📊 Sentiment Distribution</h3>
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3 class="chart-title">🎯 Top Insurance Topics</h3>
+                        <canvas id="intentsChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3 class="chart-title">📈 Daily Conversations & Sentiment Trends</h3>
+                    <canvas id="trendsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Conversations -->
+            <div class="conversations-section">
+                <h2 class="section-title">💬 Recent Conversations</h2>
+                <div id="recentConversations">
+                    <!-- Conversations will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sentimentChart, intentsChart, trendsChart;
+
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('/api/analytics');
+                const data = await response.json();
+                
+                updateStats(data);
+                createCharts(data);
+                displayRecentConversations(data.recent_conversations);
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('dashboard-content').style.display = 'block';
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+                document.getElementById('loading').innerHTML = '<p>❌ Error loading data. Please refresh.</p>';
+            }
+        }
+
+        function updateStats(data) {
+            document.getElementById('totalConversations').textContent = data.total_conversations;
+            document.getElementById('avgSentiment').textContent = data.avg_sentiment.toFixed(3);
+            
+            const positive = data.sentiment_distribution.Positive || 0;
+            document.getElementById('positiveCount').textContent = positive;
+            
+            const topIntent = data.top_intents.length > 0 ? 
+                data.top_intents[0][0].replace('_', ' ').toUpperCase() : 'N/A';
+            document.getElementById('topIntent').textContent = topIntent;
+        }
+
+        function createCharts(data) {
+            // Sentiment Distribution Chart
+            const sentimentCtx = document.getElementById('sentimentChart').getContext('2d');
+            if (sentimentChart) sentimentChart.destroy();
+            
+            sentimentChart = new Chart(sentimentCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Positive', 'Neutral', 'Negative'],
+                    datasets: [{
+                        data: [
+                            data.sentiment_distribution.Positive || 0,
+                            data.sentiment_distribution.Neutral || 0,
+                            data.sentiment_distribution.Negative || 0
+                        ],
+                        backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Top Intents Chart
+            const intentsCtx = document.getElementById('intentsChart').getContext('2d');
+            if (intentsChart) intentsChart.destroy();
+            
+            const intentsLabels = data.top_intents.map(item => 
+                item[0].replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())
+            );
+            const intentsData = data.top_intents.map(item => item[1]);
+            
+            intentsChart = new Chart(intentsCtx, {
+                type: 'bar',
+                data: {
+                    labels: intentsLabels,
+                    datasets: [{
+                        label: 'Conversations',
+                        data: intentsData,
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Trends Chart
+            const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+            if (trendsChart) trendsChart.destroy();
+            
+            const dates = data.daily_stats.map(item => {
+                const date = new Date(item[0]);
+                return date.toLocaleDateString();
+            });
+            const counts = data.daily_stats.map(item => item[1]);
+            const sentiments = data.daily_stats.map(item => item[2] || 0);
+            
+            trendsChart = new Chart(trendsCtx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Conversations',
+                        data: counts,
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        yAxisID: 'y'
+                    }, {
+                        label: 'Avg Sentiment',
+                        data: sentiments,
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayRecentConversations(conversations) {
+            const container = document.getElementById('recentConversations');
+            container.innerHTML = '';
+            
+            conversations.forEach(conv => {
+                const sentimentClass = `sentiment-${conv[2].toLowerCase()}`;
+                const timestamp = new Date(conv[3]).toLocaleString();
+                
+                const convElement = document.createElement('div');
+                convElement.className = 'conversation-item';
+                convElement.innerHTML = `
+                    <div class="conversation-meta">
+                        <span>${timestamp}</span>
+                        <span class="sentiment-badge ${sentimentClass}">${conv[2]}</span>
+                    </div>
+                    <div class="message-text user-message">👤 ${conv[0]}</div>
+                    <div class="message-text bot-response">🤖 ${conv[1].substring(0, 200)}${conv[1].length > 200 ? '...' : ''}</div>
+                `;
+                
+                container.appendChild(convElement);
+            });
+        }
+
+        function refreshData() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('dashboard-content').style.display = 'none';
+            loadAnalytics();
+        }
+
+        // Load data when page loads
+        window.onload = loadAnalytics;
+        
+        // Auto-refresh every 30 seconds
+        setInterval(loadAnalytics, 30000);
+    </script>
+</body>
+</html>
